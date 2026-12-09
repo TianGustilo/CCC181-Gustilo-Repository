@@ -6,20 +6,6 @@
 <h1 class="h2">Staff Dashboard</h1>
 <p>View and manage registrar queue entries.</p>
 
-<div class="mb-3">
-  {% if next_waiting %}
-    <form method="post"
-          action="{{ url_for('staff_action', ticket_id=next_waiting.number, action='call') }}">
-      {% if selected is not none %}
-        <input type="hidden" name="service_id" value="{{ selected }}">
-      {% endif %}
-      <button type="submit" class="btn btn-primary btn-lg">Call Next</button>
-    </form>
-  {% else %}
-    <button type="button" class="btn btn-primary btn-lg" disabled>Call Next</button>
-  {% endif %}
-</div>
-
 <form method="get" action="{{ url_for('staff_dashboard') }}" class="row g-2 align-items-end mb-4">
   <div class="col-12 col-sm-auto">
     <label for="service_id" class="form-label">Filter by service</label>
@@ -36,6 +22,32 @@
     <a class="btn btn-outline-secondary" href="{{ url_for('staff_dashboard') }}">Clear</a>
   </div>
 </form>
+
+<section class="card border-primary mb-4" aria-labelledby="next-ticket-heading">
+  <div class="card-body d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+    <div>
+      <h2 id="next-ticket-heading" class="h5 mb-1">Call next in this queue</h2>
+      {% if next_waiting %}
+        <p class="mb-0">Ticket #{{ next_waiting.number }} is next for this service.</p>
+      {% else %}
+        <p class="mb-0">No waiting tickets are available for this service.</p>
+      {% endif %}
+    </div>
+    {% if next_waiting %}
+      <form class="mb-0 flex-shrink-0"
+            method="post"
+            action="{{ url_for('staff_action', ticket_id=next_waiting.number, action='call') }}">
+        {% if selected is not none %}
+          <input type="hidden" name="service_id" value="{{ selected }}">
+        {% endif %}
+        <button type="submit" class="btn btn-primary btn-lg"
+                aria-label="Call ticket {{ next_waiting.number }} next">Call Next</button>
+      </form>
+    {% else %}
+      <button type="button" class="btn btn-primary btn-lg flex-shrink-0" disabled>Call Next</button>
+    {% endif %}
+  </div>
+</section>
 
 {% if queue %}
   <div class="table-responsive">
