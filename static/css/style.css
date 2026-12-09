@@ -78,3 +78,38 @@ footer {
 }
 
 .error { color: var(--orange); font-weight: 600; }
+
+.queue-back-link {
+  color: #0a58ca;
+}
+
+.queue-back-link:hover,
+.queue-back-link:focus {
+  color: #084298;
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: #5a6268;
+  --bs-btn-border-color: #5a6268;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #5a6268;
+  --bs-btn-hover-border-color: #5a6268;
+  --bs-btn-active-bg: #545b62;
+  --bs-btn-active-border-color: #4e555b;
+}
+
+.btn,
+.navbar-toggler {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.btn-close {
+  width: 44px;
+  height: 44px;
+}
+
+.form-control,
+.form-select {
+  min-height: 44px;
+}

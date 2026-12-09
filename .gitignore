@@ -9,6 +9,9 @@ __pycache__/
 # Secrets such as API keys
 .env
 
+# Local files that should not be committed
+/donotcommit/
+
 # Editor and OS files
 .vscode/
 .idea/

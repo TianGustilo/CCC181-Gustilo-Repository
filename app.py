@@ -4,49 +4,242 @@ Run it with:
     flask --app app run --debug
 then open http://127.0.0.1:5000
 """
-from flask import Flask, abort, redirect, render_template, request, url_for
+from flask import Flask, abort, flash, redirect, render_template, request, url_for
 
 app = Flask(__name__)
+app.secret_key = "dev-only-change-me"  # Week 11 moves this into an environment variable
 
 # Sample data for the demo. It lives in memory, so it resets every time the
 # server restarts. A real app would save tickets in a database later.
-TICKETS = [
-    {"number": 12, "name": "Ana"},
-    {"number": 13, "name": "Ben"},
-    {"number": 14, "name": "Carla"},
+
+SERVICES = [
+    {"service_id": 1, "name": "Enrollment Concern"},
+    {"service_id": 2, "name": "Academic Record Inquiry"},
+    {"service_id": 3, "name": "Document Request"},
 ]
 
+TICKETS = [
+    {
+        "number": 1,
+        "student_id": "2023-0129",
+        "first_name": "Alex",
+        "family_name": "Santos",
+        "service_id": 1,
+        "status": "waiting",
+        "arrived": False,
+    },
+    {
+        "number": 2,
+        "student_id": "2024-0456",
+        "first_name": "Jamie",
+        "family_name": "Reyes",
+        "service_id": 3,
+        "status": "waiting",
+        "arrived": False,
+    },
+]
 
 @app.route("/")
 def index():
-    # render_template looks inside the templates/ folder and passes
-    # keyword arguments to the template as variables.
-    return render_template("index.html", name="Ana", tickets=TICKETS)
+    return render_template("index.html")
 
 
 @app.route("/queue/<int:ticket_id>")
 def ticket(ticket_id):
-    # <int:ticket_id> only matches numbers, so /queue/abc returns 404.
-    for position, t in enumerate(TICKETS, start=1):
-        if t["number"] == ticket_id:
-            return render_template("ticket.html", ticket=t, position=position)
-    abort(404)  # no ticket with that number
+    ticket_data = next((t for t in TICKETS if t["number"] == ticket_id), None)
+    if ticket_data is None:
+        abort(404)
+
+    service = next(
+        (s for s in SERVICES if s["service_id"] == ticket_data["service_id"]),
+        None,
+    )
+    if service is None:
+        abort(404)
+
+    waiting_ahead = [
+        t for t in TICKETS
+        if t["service_id"] == ticket_data["service_id"]
+        and t["status"] == "waiting"
+        and t["number"] < ticket_data["number"]
+    ]
+    ahead = len(waiting_ahead)
+    now_serving = next(
+        (
+            t
+            for t in TICKETS
+            if t["service_id"] == ticket_data["service_id"]
+            and t["status"] == "called"
+        ),
+        None,
+    )
+    return render_template(
+        "ticket.html",
+        ticket=ticket_data,
+        service=service,
+        ahead=ahead,
+        now_serving=now_serving,
+    )
 
 
-@app.route("/join", methods=["GET", "POST"])
+@app.get("/queue/<int:ticket_id>/status.json")
+def ticket_status(ticket_id):
+    ticket_data = next((t for t in TICKETS if t["number"] == ticket_id), None)
+    if ticket_data is None:
+        abort(404)
+
+    ahead = sum(
+        1
+        for other_ticket in TICKETS
+        if other_ticket["service_id"] == ticket_data["service_id"]
+        and other_ticket["status"] == "waiting"
+        and other_ticket["number"] < ticket_data["number"]
+    )
+    return {"status": ticket_data["status"], "ahead": ahead}
+
+
+@app.route("/join")
+def join_form():
+    return render_template("join.html", services=SERVICES, form={}, errors={})
+
+
+@app.post("/join")
 def join():
-    # GET: show the empty form. POST: the form was submitted.
-    if request.method == "POST":
-        name = request.form.get("name", "").strip()
-        if not name:
-            return render_template("join.html", error="Please enter your name.")
+    form = request.form
+    name = form.get("name", "").strip()
+    email = form.get("email", "").strip().lower()
+    student_id = form.get("student_id", "").strip()
+    service_id = form.get("service_id", type=int)
 
-        number = TICKETS[-1]["number"] + 1 if TICKETS else 1
-        TICKETS.append({"number": number, "name": name})
-        # Redirect after POST so refreshing the page doesn't join twice.
-        return redirect(url_for("ticket", ticket_id=number))
+    errors = {}
+    if not name:
+        errors["name"] = "Enter your name."
+    if "@" not in email:
+        errors["email"] = "Enter a valid email address."
+    if not student_id:
+        errors["student_id"] = "Enter your student ID."
+    if service_id not in [service["service_id"] for service in SERVICES]:
+        errors["service_id"] = "Choose a service."
 
-    return render_template("join.html")
+    if errors:
+        flash("Please fix the highlighted fields.", "danger")
+        return render_template(
+            "join.html",
+            services=SERVICES,
+            form=form,
+            errors=errors,
+        ), 400
+
+    number = TICKETS[-1]["number"] + 1 if TICKETS else 1
+    TICKETS.append({
+        "number": number,
+        "name": name,
+        "email": email,
+        "student_id": student_id,
+        "service_id": service_id,
+        "status": "waiting",
+        "arrived": False,
+    })
+    flash(f"You joined the queue. Your ticket is #{number}.", "success")
+    return redirect(url_for("ticket", ticket_id=number))
+
+
+@app.post("/queue/<int:ticket_id>/leave")
+def leave_queue(ticket_id):
+    ticket_data = next((t for t in TICKETS if t["number"] == ticket_id), None)
+    if ticket_data is None:
+        abort(404)
+
+    if ticket_data["status"] != "waiting":
+        flash("This ticket is no longer waiting, so it cannot leave the queue.", "warning")
+        return redirect(url_for("ticket", ticket_id=ticket_id))
+
+    ticket_data["status"] = "no-show"
+    flash(f"Ticket #{ticket_id} has left the queue.", "success")
+    return redirect(url_for("index"))
+
+
+@app.post("/queue/<int:ticket_id>/arrive")
+def confirm_arrival(ticket_id):
+    ticket_data = next((t for t in TICKETS if t["number"] == ticket_id), None)
+    if ticket_data is None:
+        abort(404)
+
+    if ticket_data["status"] not in ("waiting", "called"):
+        flash("Arrival can only be confirmed for an active ticket.", "warning")
+    elif ticket_data["arrived"]:
+        flash("Arrival has already been confirmed.", "info")
+    else:
+        ticket_data["arrived"] = True
+        flash(f"Arrival confirmed for ticket #{ticket_id}.", "success")
+    return redirect(url_for("ticket", ticket_id=ticket_id))
+
+
+@app.get("/staff")
+def staff_dashboard():
+    service_param = request.args.get("service_id")
+    service_id = None
+    if service_param:
+        try:
+            service_id = int(service_param)
+        except ValueError:
+            abort(400)
+        if not any(s["service_id"] == service_id for s in SERVICES):
+            abort(404)
+
+    queue = sorted(
+        (t for t in TICKETS if t["status"] in ("waiting", "called")),
+        key=lambda t: t["number"],
+    )
+    if service_id is not None:
+        queue = [t for t in queue if t["service_id"] == service_id]
+
+    names = {s["service_id"]: s["name"] for s in SERVICES}
+    next_waiting = next((t for t in queue if t["status"] == "waiting"), None)
+    return render_template(
+        "staff.html",
+        queue=queue,
+        services=SERVICES,
+        names=names,
+        selected=service_id,
+        next_waiting=next_waiting,
+    )
+
+
+@app.post("/staff/tickets/<int:ticket_id>/<action>")
+def staff_action(ticket_id, action):
+    transitions = {
+        "call": ("waiting", "called"),
+        "serve": ("called", "served"),
+        "no-show": ("called", "no-show"),
+    }
+    transition = transitions.get(action)
+    ticket_data = next((t for t in TICKETS if t["number"] == ticket_id), None)
+    if ticket_data is None or transition is None:
+        abort(404)
+
+    service_param = request.form.get("service_id")
+    service_id = None
+    if service_param:
+        try:
+            service_id = int(service_param)
+        except ValueError:
+            abort(400)
+        if not any(s["service_id"] == service_id for s in SERVICES):
+            abort(404)
+
+    redirect_args = {}
+    if service_id is not None:
+        redirect_args["service_id"] = service_id
+
+    expected_status, new_status = transition
+    if ticket_data["status"] != expected_status:
+        flash("That action is not available for this ticket's current status.", "warning")
+        return redirect(url_for("staff_dashboard", **redirect_args))
+
+    ticket_data["status"] = new_status
+    flash(f"Ticket #{ticket_id} marked {new_status}.", "info")
+    return redirect(url_for("staff_dashboard", **redirect_args))
 
 
 @app.route("/hello")
