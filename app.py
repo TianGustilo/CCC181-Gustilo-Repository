@@ -44,11 +44,40 @@ def index():
 
 @app.route("/queue/<int:ticket_id>")
 def ticket(ticket_id):
-    # <int:ticket_id> only matches numbers, so /queue/abc returns 404.
-    for position, t in enumerate(TICKETS, start=1):
-        if t["number"] == ticket_id:
-            return render_template("ticket.html", ticket=t, position=position)
-    abort(404)  # no ticket with that number
+    ticket_data = next((t for t in TICKETS if t["number"] == ticket_id), None)
+    if ticket_data is None:
+        abort(404)
+
+    service = next(
+        (s for s in SERVICES if s["service_id"] == ticket_data["service_id"]),
+        None,
+    )
+    if service is None:
+        abort(404)
+
+    waiting_ahead = [
+        t for t in TICKETS
+        if t["service_id"] == ticket_data["service_id"]
+        and t["status"] == "waiting"
+        and t["number"] < ticket_data["number"]
+    ]
+    ahead = len(waiting_ahead)
+    now_serving = next(
+        (
+            t
+            for t in TICKETS
+            if t["service_id"] == ticket_data["service_id"]
+            and t["status"] == "called"
+        ),
+        None,
+    )
+    return render_template(
+        "ticket.html",
+        ticket=ticket_data,
+        service=service,
+        ahead=ahead,
+        now_serving=now_serving,
+    )
 
 @app.route("/join")
 def join_form():
@@ -93,6 +122,21 @@ def join():
     })
     flash(f"You joined the queue. Your ticket is #{number}.", "success")
     return redirect(url_for("ticket", ticket_id=number))
+
+
+@app.post("/queue/<int:ticket_id>/leave")
+def leave_queue(ticket_id):
+    ticket_data = next((t for t in TICKETS if t["number"] == ticket_id), None)
+    if ticket_data is None:
+        abort(404)
+
+    if ticket_data["status"] != "waiting":
+        flash("This ticket is no longer waiting, so it cannot leave the queue.", "warning")
+        return redirect(url_for("ticket", ticket_id=ticket_id))
+
+    ticket_data["status"] = "no-show"
+    flash(f"Ticket #{ticket_id} has left the queue.", "success")
+    return redirect(url_for("index"))
 
 
 @app.route("/staff")
