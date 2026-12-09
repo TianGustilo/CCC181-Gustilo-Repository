@@ -26,6 +26,7 @@ TICKETS = [
         "family_name": "Santos",
         "service_id": 1,
         "status": "waiting",
+        "arrived": False,
     },
     {
         "number": 2,
@@ -34,6 +35,7 @@ TICKETS = [
         "family_name": "Reyes",
         "service_id": 3,
         "status": "waiting",
+        "arrived": False,
     },
 ]
 
@@ -119,6 +121,7 @@ def join():
         "student_id": student_id,
         "service_id": service_id,
         "status": "waiting",
+        "arrived": False,
     })
     flash(f"You joined the queue. Your ticket is #{number}.", "success")
     return redirect(url_for("ticket", ticket_id=number))
@@ -139,9 +142,87 @@ def leave_queue(ticket_id):
     return redirect(url_for("index"))
 
 
-@app.route("/staff")
+@app.post("/queue/<int:ticket_id>/arrive")
+def confirm_arrival(ticket_id):
+    ticket_data = next((t for t in TICKETS if t["number"] == ticket_id), None)
+    if ticket_data is None:
+        abort(404)
+
+    if ticket_data["status"] not in ("waiting", "called"):
+        flash("Arrival can only be confirmed for an active ticket.", "warning")
+    elif ticket_data["arrived"]:
+        flash("Arrival has already been confirmed.", "info")
+    else:
+        ticket_data["arrived"] = True
+        flash(f"Arrival confirmed for ticket #{ticket_id}.", "success")
+    return redirect(url_for("ticket", ticket_id=ticket_id))
+
+
+@app.get("/staff")
 def staff_dashboard():
-    return "Staff dashboard coming soon"
+    service_param = request.args.get("service_id")
+    service_id = None
+    if service_param:
+        try:
+            service_id = int(service_param)
+        except ValueError:
+            abort(400)
+        if not any(s["service_id"] == service_id for s in SERVICES):
+            abort(404)
+
+    queue = sorted(
+        (t for t in TICKETS if t["status"] in ("waiting", "called")),
+        key=lambda t: t["number"],
+    )
+    if service_id is not None:
+        queue = [t for t in queue if t["service_id"] == service_id]
+
+    names = {s["service_id"]: s["name"] for s in SERVICES}
+    next_waiting = next((t for t in queue if t["status"] == "waiting"), None)
+    return render_template(
+        "staff.html",
+        queue=queue,
+        services=SERVICES,
+        names=names,
+        selected=service_id,
+        next_waiting=next_waiting,
+    )
+
+
+@app.post("/staff/tickets/<int:ticket_id>/<action>")
+def staff_action(ticket_id, action):
+    transitions = {
+        "call": ("waiting", "called"),
+        "serve": ("called", "served"),
+        "no-show": ("called", "no-show"),
+    }
+    transition = transitions.get(action)
+    ticket_data = next((t for t in TICKETS if t["number"] == ticket_id), None)
+    if ticket_data is None or transition is None:
+        abort(404)
+
+    service_param = request.form.get("service_id")
+    service_id = None
+    if service_param:
+        try:
+            service_id = int(service_param)
+        except ValueError:
+            abort(400)
+        if not any(s["service_id"] == service_id for s in SERVICES):
+            abort(404)
+
+    redirect_args = {}
+    if service_id is not None:
+        redirect_args["service_id"] = service_id
+
+    expected_status, new_status = transition
+    if ticket_data["status"] != expected_status:
+        flash("That action is not available for this ticket's current status.", "warning")
+        return redirect(url_for("staff_dashboard", **redirect_args))
+
+    ticket_data["status"] = new_status
+    flash(f"Ticket #{ticket_id} marked {new_status}.", "info")
+    return redirect(url_for("staff_dashboard", **redirect_args))
 
 
 @app.route("/hello")

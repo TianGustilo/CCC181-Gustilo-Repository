@@ -13,6 +13,20 @@
         <p class="display-1 fw-bold mb-2">#{{ ticket.number }}</p>
         <p class="fs-5">{{ service.name }}</p>
 
+        <div class="mb-3">
+          <p class="text-body-secondary mb-1">Arrival</p>
+          {% if ticket.get('arrived', false) %}
+            <span class="badge text-bg-success">Arrived</span>
+          {% else %}
+            <span class="badge text-bg-secondary">Not arrived</span>
+            {% if ticket.status in ("waiting", "called") %}
+              <form method="post" action="{{ url_for('confirm_arrival', ticket_id=ticket.number) }}">
+                <button type="submit" class="btn btn-outline-primary btn-sm mt-2">Confirm arrival</button>
+              </form>
+            {% endif %}
+          {% endif %}
+        </div>
+
         <div id="live-status" aria-live="polite" aria-atomic="true">
           {% if ticket.status == "waiting" %}
             <span class="badge fs-6 text-bg-warning">{{ ticket.status }}</span>

@@ -15,6 +15,8 @@ my-app/
 ├── templates/          # Jinja2 HTML files for render_template()
 │   ├── base.html       # shared layout
 │   ├── index.html      # home page
+│   ├── join.html       # join the queue
+│   ├── staff.html      # staff dashboard
 │   └── ticket.html     # page for /queue/<ticket_id>
 └── static/             # served at /static/...
     ├── css/style.css
@@ -52,6 +54,8 @@ flask --app app run --debug
 ```
 
 Open http://127.0.0.1:5000. With `--debug`, the server reloads every time you save a file. Never use debug mode in production.
+
+The `/staff` dashboard is currently open without login; staff authentication will be added in a later week.
 
 
 ### Everyday loop
