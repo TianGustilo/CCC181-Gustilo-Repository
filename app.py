@@ -81,6 +81,23 @@ def ticket(ticket_id):
         now_serving=now_serving,
     )
 
+
+@app.get("/queue/<int:ticket_id>/status.json")
+def ticket_status(ticket_id):
+    ticket_data = next((t for t in TICKETS if t["number"] == ticket_id), None)
+    if ticket_data is None:
+        abort(404)
+
+    ahead = sum(
+        1
+        for other_ticket in TICKETS
+        if other_ticket["service_id"] == ticket_data["service_id"]
+        and other_ticket["status"] == "waiting"
+        and other_ticket["number"] < ticket_data["number"]
+    )
+    return {"status": ticket_data["status"], "ahead": ahead}
+
+
 @app.route("/join")
 def join_form():
     return render_template("join.html", services=SERVICES, form={}, errors={})
