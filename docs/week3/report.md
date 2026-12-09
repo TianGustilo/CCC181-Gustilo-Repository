@@ -52,4 +52,4 @@ The Part 10 before screenshot is [staff-call-next-before.png](./screenshots/staf
 
 ## AI and outside-source declaration
 
-Copilot assisted with the Staff Dashboard change and drafting this documentation. The usability observations and design choice were provided by the student. No external sources were used for this report.
+Copilot assisted with the Staff Dashboard change and drafting this documentation. The usability feedback came from the anonymous participant I interviewed. No external websites or publications were used for this report.
