@@ -57,6 +57,10 @@ Open http://127.0.0.1:5000. With `--debug`, the server reloads every time you sa
 
 The `/staff` dashboard is currently open without login; staff authentication will be added in a later week.
 
+## Requirements
+
+See [docs/requirements.md](docs/requirements.md) for the system's functional and non-functional requirements.
+
 
 ### Everyday loop
 
