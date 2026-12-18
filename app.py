@@ -5,6 +5,7 @@ Run it with:
 then open http://127.0.0.1:5000
 """
 import os
+from datetime import timedelta, timezone
 
 from dotenv import load_dotenv
 from flask import Flask, abort, flash, redirect, render_template, request, url_for
@@ -25,9 +26,32 @@ db.init_app(app)
 migrate = Migrate(app, db)
 
 
+PH_TIME = timezone(timedelta(hours=8))  # Philippine time has no daylight saving
+
+
+@app.template_filter("local")
+def local_time(value):
+    """Show a database time in Philippine time, e.g. Oct 26, 08:01 AM."""
+    return value.astimezone(PH_TIME).strftime("%b %d, %I:%M %p") if value else ""
+
+
 def all_services():
-    return db.session.scalars(db.select(Service).order_by(Service.name)).all() 
-    # Equivalent to SQL Query: SELECT * FROM services ORDER BY name
+    return db.session.scalars(db.select(Service).order_by(Service.name)).all()
+
+
+def people_ahead(t):
+    """Count tickets still waiting for the same service that joined before t."""
+    stmt = (
+        db.select(func.count())
+        .select_from(Ticket)
+        .where(
+            Ticket.service_id == t.service_id,
+            Ticket.status == "waiting",
+            Ticket.created_at < t.created_at,
+        )
+    )
+    return db.session.scalar(stmt) 
+
 
 
 @app.route("/")
@@ -35,58 +59,27 @@ def index():
     return render_template("index.html")
 
 
-@app.route("/queue/<int:ticket_id>")
+@app.get("/queue/<int:ticket_id>")
 def ticket(ticket_id):
-    ticket_data = next((t for t in TICKETS if t["number"] == ticket_id), None)
-    if ticket_data is None:
-        abort(404)
-
-    service = next(
-        (s for s in SERVICES if s["service_id"] == ticket_data["service_id"]),
-        None,
-    )
-    if service is None:
-        abort(404)
-
-    waiting_ahead = [
-        t for t in TICKETS
-        if t["service_id"] == ticket_data["service_id"]
-        and t["status"] == "waiting"
-        and t["number"] < ticket_data["number"]
-    ]
-    ahead = len(waiting_ahead)
-    now_serving = next(
-        (
-            t
-            for t in TICKETS
-            if t["service_id"] == ticket_data["service_id"]
-            and t["status"] == "called"
-        ),
-        None,
+    t = db.get_or_404(Ticket, ticket_id)
+    now_serving = db.session.scalar(
+        db.select(Ticket)
+        .where(Ticket.service_id == t.service_id, Ticket.status == "called")
+        .order_by(Ticket.created_at)
     )
     return render_template(
         "ticket.html",
-        ticket=ticket_data,
-        service=service,
-        ahead=ahead,
+        ticket=t,
+        service=t.service,
+        ahead=people_ahead(t),
         now_serving=now_serving,
     )
 
 
 @app.get("/queue/<int:ticket_id>/status.json")
 def ticket_status(ticket_id):
-    ticket_data = next((t for t in TICKETS if t["number"] == ticket_id), None)
-    if ticket_data is None:
-        abort(404)
-
-    ahead = sum(
-        1
-        for other_ticket in TICKETS
-        if other_ticket["service_id"] == ticket_data["service_id"]
-        and other_ticket["status"] == "waiting"
-        and other_ticket["number"] < ticket_data["number"]
-    )
-    return {"status": ticket_data["status"], "ahead": ahead}
+    t = db.get_or_404(Ticket, ticket_id)
+    return {"status": t.status, "ahead": people_ahead(t)}
 
 
 @app.get("/join")
@@ -198,23 +191,23 @@ def staff_dashboard():
             service_id = int(service_param)
         except ValueError:
             abort(400)
-        if not any(s["service_id"] == service_id for s in SERVICES):
+        if db.session.get(Service, service_id) is None:
             abort(404)
 
-    queue = sorted(
-        (t for t in TICKETS if t["status"] in ("waiting", "called")),
-        key=lambda t: t["number"],
+    stmt = (
+        db.select(Ticket)
+        .where(Ticket.status.in_(["waiting", "called"]))
+        .order_by(Ticket.created_at)
     )
     if service_id is not None:
-        queue = [t for t in queue if t["service_id"] == service_id]
+        stmt = stmt.where(Ticket.service_id == service_id)
 
-    names = {s["service_id"]: s["name"] for s in SERVICES}
-    next_waiting = next((t for t in queue if t["status"] == "waiting"), None)
+    queue = db.session.scalars(stmt).all()
+    next_waiting = next((t for t in queue if t.status == "waiting"), None)
     return render_template(
         "staff.html",
         queue=queue,
-        services=SERVICES,
-        names=names,
+        services=all_services(),
         selected=service_id,
         next_waiting=next_waiting,
     )
