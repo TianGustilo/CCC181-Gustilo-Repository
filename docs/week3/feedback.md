@@ -8,7 +8,7 @@ I reviewed both the desktop/laptop and phone wireframes for each screen. The scr
 
 **Problem:** The queue count and fixed 30-minute estimate do not say which service they describe or when they were last updated. Jad could treat the 30 minutes as a reliable, personalized wait even if it is only a general or stale figure. This is a **visibility of status** issue: the screen presents an estimate without enough context to judge how current or applicable it is.
 
-**Change:** Since a trustworthy estimate is unavailable, omit it rather than show a fixed 30-minute value. Keep the clear service selector and Join Queue action.
+**Change:** Do not show any waiting-time estimate in this version. Keep the clear service selector and Join Queue action.
 
 ## 2. My Place (FR-02)
 
@@ -16,11 +16,11 @@ I reviewed both the desktop/laptop and phone wireframes for each screen. The scr
 
 **Problem:** The WAITING badge is small and visually muted, so it does not meet Jad’s rule for a prominent status banner. The 30-minute estimate looks static rather than live, and a countdown should not be implied unless the system can update it reliably. The current text label helps avoid relying on color alone, but the status is not as prominent as the persona requires. This is a **visibility of status** issue.
 
-**Change:** Enlarge and strengthen the status area on both frames, keeping the word “Waiting” visible alongside a distinct visual indicator; do not use color by itself. Keep the ticket number and people ahead near the top on phone. Label the wait as an estimate and show it only when there is enough current data; otherwise omit it rather than present a misleading countdown. 
+**Change:** Enlarge and strengthen the status area on both frames, keeping the word “Waiting” visible alongside a distinct visual indicator; do not use color by itself. Keep the ticket number and people ahead near the top on phone. Do not show a waiting-time estimate or countdown in this version.
 
-## 3. Staff Dashboard (FR-03 and FR-05)
+## 3. Staff Dashboard (FR-03 and FR-08)
 
-**Works well:** The desktop frame groups the waiting, called, and served counts above an ordered ticket list. The “Call Next,” “Mark as Served,” and “Mark No-show” actions are labeled in plain language and support Ms. Elena’s need to serve people in order without navigating through extra screens. The phone frame retains the counts, current ticket, and queue entries.
+**Works well:** The desktop frame shows an ordered ticket list. The “Call Next,” “Mark as Served,” and “Mark No-show” actions are labeled in plain language and support Ms. Elena’s need to serve people in order without navigating through extra screens. The phone frame retains the current ticket and queue entries.
 
 **Problem:** The action buttons are small and crowded together, especially on the phone frame. “Call Next” appears inside the current “Now Serving” card, which could make it unclear whether it acts on that student or advances the queue. These are **error prevention** and **recognition rather than recall** issues; staff should be able to identify the action and its target without guessing.
 

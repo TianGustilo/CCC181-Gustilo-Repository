@@ -14,24 +14,23 @@
 
 ### Scenario
 
-Jad has a short gap between back-to-back nursing classes and needs to submit an enrollment requirement. Before heading to the registrar, Jad uses a phone to join the queue and check the ticket number, current status, and number of people ahead. Jad checks the app while away from the counter, then returns when the ticket status shows that staff have called them. The app does not promise a wait-time estimate or require push notifications.
+Jad has a short gap between back-to-back nursing classes and needs to submit an enrollment requirement. Before heading to the registrar, Jad uses a phone to join the queue and check the ticket number, current status, and number of people ahead. Jad checks the app while away from the counter, then returns when the ticket status shows that staff have called them.
 
 ### Top tasks in the app
 
 | Task | Screen | Requirement ID |
 | --- | --- | --- |
-| Check whether a registrar service is open before joining | Home / Dashboard | FR-04 |
+| Check whether a registrar service is open before joining | Home / Dashboard | FR-06 |
 | Join the digital line for document requests / enrollment | Join Queue | FR-01 |
-| Check ticket number, status, and people ahead | My Place | FR-02 |
-| See when staff call the ticket | My Place | FR-03 |
-| View an estimated waiting time when it can be calculated reliably | My Place | FR-12 |
-| Receive an in-browser notification when called | My Place | FR-11 |
+| Check queue position and number being served | My Place | FR-02 |
+| See when staff call the ticket | My Place | FR-02 |
+| Receive an in-browser notification when called | My Place | FR-10 |
 
 ### What this means for my interface
 
 1. Because Jad checks the queue remotely, My Place must clearly show the ticket number, the number of people ahead, and whether staff have called the ticket.
 2. The status must be a clear text label, not conveyed by color alone, and the ticket number must not be mistaken for queue position.
-3. An estimated wait or notification should only be added if it can be made reliable; neither is required for Jad to check the app while waiting.
+3. Do not show a waiting-time estimate; queue position and call status are the information Jad needs to check remotely. Notifications remain optional and are not required for this scenario.
 
 
 ### Ms. Elena, the Registrar Staff Member
@@ -50,18 +49,18 @@ Jad has a short gap between back-to-back nursing classes and needs to submit an 
 
 ### Scenario
 
-Ms. Elena starts her workday at the registrar counter, where students form a physical line and wait for assistance. She serves them in order while handling enrollment concerns and document requests. Some students may spend time waiting without knowing when their turn will come. If the Virtual Registrar Queue System is available, students can join the virtual queue and monitor their progress before approaching the office. Ms. Elena opens the staff dashboard to view virtual queue requests, calls the next student when appropriate, and updates the student's status after the transaction. The system should fit into her existing workflow without interfering with students who are already waiting in person.
+Ms. Elena starts her workday at the registrar counter, where students form a physical line and wait for assistance. She serves them in order while handling enrollment concerns and document requests. Students using the virtual queue need to know their queue position and whether staff have called them. Ms. Elena opens the staff dashboard to view virtual queue requests, calls the next student when appropriate, and updates the student's status after the transaction. The system should fit into her existing workflow without interfering with students who are already waiting in person.
 
 ### Top tasks in the app
 
 | Task | Screen | Requirement ID |
 | --- | --- | --- |
-| View students who have joined the virtual queue | Staff Dashboard | FR-05 |
-| Call the next student when ready to serve them | Staff Dashboard | FR-06 |
-| Update a student's status to served or no-show | Staff Dashboard | FR-07 |
+| View students who have joined the virtual queue | Staff Dashboard | FR-08 |
+| Call the next student when ready to serve them | Staff Dashboard | FR-03 |
+| Update a student's status to served or no-show | Staff Dashboard | FR-03 |
 
 ### What this means for my interface
 
-1. Because the registrar already manages the physical line successfully, my interface must support the existing workflow rather than add unnecessary steps in managing the queue.  
-2.  Because staff members must continue handling their regular registrar responsibilities, my interface must make calling students and updating queue statuses quick and straightforward.  
-3.  Because the staff member must serve people in the correct order, my interface must clearly display queue positions and provide a straightforward way to call the next person.  
+1. Because the registrar already manages the physical line successfully, my interface must support the existing workflow rather than add unnecessary steps in managing the queue.
+2. Because staff members must continue handling their regular registrar responsibilities, my interface must make calling students and updating queue statuses quick and straightforward.
+3. Because the staff member must serve people in the correct order, my interface must clearly display queue positions and provide a straightforward way to call the next person.

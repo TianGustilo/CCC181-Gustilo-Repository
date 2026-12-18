@@ -14,8 +14,8 @@
 
 The design considers **Jad**, a student who needs quick, readable queue status while on the go, and **Ms. Elena**, registrar staff who need to serve people in order with straightforward actions. Persona details are in [personas.md](./personas.md).
 
-- **Join Queue:** Keep the service choice, labeled form fields, and primary join action clear. Do not show a fixed wait estimate when the app cannot provide a reliable one.
-- **My Place:** Make ticket number, status, people ahead, and now-serving information easy to find. Avoid implying that an unsupported static estimate is a live countdown.
+- **Join Queue:** Keep the service choice, labeled form fields, and primary join action clear. Do not display waiting-time estimates.
+- **My Place:** Make ticket number, status, people ahead, and now-serving information easy to find. Do not display waiting-time estimates or countdowns.
 - **Staff Dashboard:** Keep the active queue ordered. Put Call Next in its own prominent card after the service filter and before the table. Keep Serve and No-show actions with the called ticket.
 
 ## Self-review
