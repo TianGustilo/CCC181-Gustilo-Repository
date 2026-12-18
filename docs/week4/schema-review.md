@@ -36,10 +36,14 @@
 
 ## Coverage and normalization
 
-- FR-01 through FR-04, FR-06 through FR-08, and FR-11, the in-scope functional requirements marked as storing data, map to the tables or columns in `schema.md`. FR-05 and FR-09 remain listed with Won't (this semester) priority; the schema explicitly excludes their report and service-management features. FR-10 is marked as not storing data and does not require a schema column.
-- NFR-05 is addressed by generated unique ticket IDs and the partial unique index. NFR-06 is addressed by persistent PostgreSQL storage, not by a separate column. NFR-03 staff authentication is explicitly deferred to Week 11; this schema only records a role. NFR-07 secret handling and NFR-08 accessibility do not require schema columns.
+- **COVERAGE:** FR-01 through FR-04, FR-06 through FR-08, and FR-11, the in-scope functional requirements marked as storing data, map to the tables or columns in `schema.md`. FR-05 and FR-09 remain listed with **Won't** (this semester) priority although they would require data if built. FR-10 (call notifications) is marked as not storing data and does not require a schema column.
+- NFR-05 (Simultaneous joins don't give same queue number, no double joining)
+is addressed by generated unique ticket IDs and the partial unique index. 
+- NFR-06 is addressed by persistent PostgreSQL storage, not by a separate column. 
+- NFR-03 staff authentication is explicitly deferred to Week 11; this schema only records a role. 
+- NFR-07 secret handling (backend) and NFR-08  accessibility (tests all passed with 90+ scores) do not require schema columns.
 - No column is unused: person details support joining, service details support selection and availability, and ticket fields support queue operations and status changes.
-- Person, service, and ticket facts each have one canonical table. Queue position is computed rather than stored; no waiting-time features or reports are modeled.
+- **NORMALIZATION:** Person, service, and ticket facts each have one canonical table. Queue position is computed rather than stored; no waiting-time features or reports are modeled.
 - Every time value uses `timestamptz`; IDs and counts are numeric, and availability flags are boolean.
 
 ## ERD review
