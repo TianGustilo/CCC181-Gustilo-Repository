@@ -263,6 +263,22 @@ def hello():
     return "Hello, CCC181!"
 
 
+@app.cli.command("seed")
+def seed():
+    """Add the starting registrar services if they are not there yet."""
+    starting = [
+        ("Enrollment Concern", True),
+        ("Academic Record Inquiry", True),
+        ("Document Request", True),
+    ]
+    for name, is_open in starting:
+        exists = db.session.scalar(db.select(Service).filter_by(name=name))
+        if exists is None:
+            db.session.add(Service(name=name, is_open=is_open))
+    db.session.commit()
+    print("Services are ready.")
+
+
 if __name__ == "__main__":
     # Lets you also start the app with: python app.py
     app.run(debug=True)
