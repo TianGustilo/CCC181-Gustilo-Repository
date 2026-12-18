@@ -24,35 +24,11 @@ app.config["SQLALCHEMY_ECHO"] = os.environ.get("SQLALCHEMY_ECHO") == "1"
 db.init_app(app)
 migrate = Migrate(app, db)
 
-# Sample data for the demo. It lives in memory, so it resets every time the
-# server restarts. A real app would save tickets in a database later.
 
-SERVICES = [
-    {"service_id": 1, "name": "Enrollment Concern"},
-    {"service_id": 2, "name": "Academic Record Inquiry"},
-    {"service_id": 3, "name": "Document Request"},
-]
+def all_services():
+    return db.session.scalars(db.select(Service).order_by(Service.name)).all() 
+    # Equivalent to SQL Query: SELECT * FROM services ORDER BY name
 
-TICKETS = [
-    {
-        "number": 1,
-        "student_id": "2023-0129",
-        "first_name": "Alex",
-        "family_name": "Santos",
-        "service_id": 1,
-        "status": "waiting",
-        "arrived": False,
-    },
-    {
-        "number": 2,
-        "student_id": "2024-0456",
-        "first_name": "Jamie",
-        "family_name": "Reyes",
-        "service_id": 3,
-        "status": "waiting",
-        "arrived": False,
-    },
-]
 
 @app.route("/")
 def index():
@@ -113,9 +89,9 @@ def ticket_status(ticket_id):
     return {"status": ticket_data["status"], "ahead": ahead}
 
 
-@app.route("/join")
+@app.get("/join")
 def join_form():
-    return render_template("join.html", services=SERVICES, form={}, errors={})
+    return render_template("join.html", services=all_services(), form={}, errors={})
 
 
 @app.post("/join")
@@ -125,38 +101,61 @@ def join():
     email = form.get("email", "").strip().lower()
     student_id = form.get("student_id", "").strip()
     service_id = form.get("service_id", type=int)
+    service = db.session.get(Service, service_id) if service_id else None
 
     errors = {}
     if not name:
         errors["name"] = "Enter your name."
-    if "@" not in email:
+    elif len(name) > 120:
+        errors["name"] = "Enter your name (up to 120 characters)."
+    if "@" not in email or len(email) > 254:
         errors["email"] = "Enter a valid email address."
     if not student_id:
         errors["student_id"] = "Enter your student ID."
-    if service_id not in [service["service_id"] for service in SERVICES]:
+    elif len(student_id) > 24:
+        errors["student_id"] = "Enter your student ID (up to 24 characters)."
+    if service is None:
         errors["service_id"] = "Choose a service."
+    elif not service.is_open:
+        errors["service_id"] = "That service is currently closed."
 
     if errors:
         flash("Please fix the highlighted fields.", "danger")
         return render_template(
             "join.html",
-            services=SERVICES,
+            services=all_services(),
             form=form,
             errors=errors,
         ), 400
 
-    number = TICKETS[-1]["number"] + 1 if TICKETS else 1
-    TICKETS.append({
-        "number": number,
-        "name": name,
-        "email": email,
-        "student_id": student_id,
-        "service_id": service_id,
-        "status": "waiting",
-        "arrived": False,
-    })
-    flash(f"You joined the queue. Your ticket is #{number}.", "success")
-    return redirect(url_for("ticket", ticket_id=number))
+    user = db.session.scalar(db.select(User).filter_by(email=email))
+    if user is None:
+        user = User(name=name, email=email, student_id=student_id, role="student")
+    elif user.role != "student":
+        flash("Only student accounts can join the queue.", "danger")
+        return render_template(
+            "join.html",
+            services=all_services(),
+            form=form,
+            errors={},
+        ), 400
+
+    ticket = Ticket(user=user, service=service)
+    db.session.add(ticket)
+    try:
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        flash("Something went wrong saving your ticket. Please try again.", "danger")
+        return render_template(
+            "join.html",
+            services=all_services(),
+            form=form,
+            errors={},
+        ), 409
+
+    flash(f"You joined the queue. Your ticket is #{ticket.id}.", "success")
+    return redirect(url_for("ticket", ticket_id=ticket.id))
 
 
 @app.post("/queue/<int:ticket_id>/leave")
@@ -265,7 +264,7 @@ def hello():
 
 @app.cli.command("seed")
 def seed():
-    """Add the starting registrar services if they are not there yet."""
+    """Add the starting registration services if they are not there yet."""
     starting = [
         ("Enrollment Concern", True),
         ("Academic Record Inquiry", True),

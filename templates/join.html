@@ -48,8 +48,8 @@
                 {% if errors.get('service_id') %}aria-describedby="service-id-error"{% endif %}>
           <option value="">Choose a service…</option>
           {% for s in services %}
-            <option value="{{ s.service_id }}"
-              {% if form.get('service_id') == s.service_id|string %}selected{% endif %}>{{ s.name }}</option>
+            <option value="{{ s.id }}"
+              {% if form.get('service_id') == s.id|string %}selected{% endif %}>{{ s.name }}{% if not s.is_open %} (Closed){% endif %}</option>
           {% endfor %}
         </select>
         {% if errors.get('service_id') %}
