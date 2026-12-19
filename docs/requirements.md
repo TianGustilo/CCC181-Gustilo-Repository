@@ -19,7 +19,7 @@
 | FR-03 | An authorized registrar staff member can call the next student and record the call time, and mark the transaction as served or no-show. | Must | Yes | Built (Week 4) |
 | FR-04 ★ | A student can confirm their arrival when they reach the office. | Should | Yes | Built (Week 3) |
 | FR-05 | An authorized registrar staff member can view basic queue and waiting-time summaries by service. | Won't  | Yes | Dropped |
-| FR-06 ★ | A student can see whether a registrar service is open and accepting queue entries before joining. | Should | Yes | Later |
+| FR-06 ★ | A student can see whether a registrar service is open and accepting queue entries before joining. | Should | Yes | Built (Week 4) |
 | FR-07 | A student can leave the queue before their ticket is called. | Must | Yes | Built (Week 3) |
 | FR-08 | A registrar staff member can view waiting and called tickets for a selected service in queue order. | Must | Yes | Built (Week 3) |
 | FR-09 ★ | A registrar staff member can add and rename services, edit average service minutes and availability, deactivate services and delete only services without ticket history. | Should | Yes | Built (Week 4) |
@@ -41,7 +41,7 @@ FR-02 covers queue position and the number being served. This version has no wai
 | NFR-07 | No database password or secret key is tracked in the repository. | Security | Must |
 | NFR-08 | Each primary screen scores at least 90 in the Lighthouse accessibility audit. | Accessibility | Must |
 
-Staff authentication is required before real-world deployment. The course schedules its implementation for Week 11; the Week 4 prototype remains open locally.
+Staff authentication is required before real-world deployment. [Issue #5](https://github.com/TianGustilo/CCC181-Gustilo-Repository/issues/5) tracks NFR-03 for Week 11. The Week 4 prototype remains open locally.
 
 ## MVP
 
