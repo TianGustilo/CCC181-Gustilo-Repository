@@ -4,7 +4,7 @@
 
 Tian Gustilo · 2023-0129 · CS3 · December 19, 2026
 
-MSU-IIT University Registrar · [Issue #7](https://github.com/TianGustilo/CCC181-Gustilo-Repository/issues/7) · [Week 6 pull request](https://github.com/TianGustilo/CCC181-Gustilo-Repository/pulls?q=head%3Afeature%2Fweek6-api)
+MSU-IIT University Registrar · [Issue #7](https://github.com/TianGustilo/CCC181-Gustilo-Repository/issues/7) · [Pull request #8](https://github.com/TianGustilo/CCC181-Gustilo-Repository/pull/8)
 
 ## Plan
 
