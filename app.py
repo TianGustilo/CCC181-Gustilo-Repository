@@ -6,6 +6,7 @@ then open http://127.0.0.1:5000
 """
 import os
 import re
+import secrets
 from datetime import timedelta, timezone
 
 from dotenv import load_dotenv
@@ -19,7 +20,7 @@ from models import Service, Ticket, User, db
 load_dotenv()
 
 app = Flask(__name__)
-app.secret_key = "dev-only-change-me"  # Week 11 moves this into an environment variable
+app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 app.config["SQLALCHEMY_DATABASE_URI"] = os.environ["DATABASE_URL"]
 app.config["SQLALCHEMY_ECHO"] = os.environ.get("SQLALCHEMY_ECHO") == "1"
 

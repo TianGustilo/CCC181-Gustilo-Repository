@@ -55,6 +55,8 @@ pip freeze > requirements.txt
 
 For a new setup, copy `.env.example` to `.env`. Set `POSTGRES_PASSWORD` and use the same password in `DATABASE_URL`. Keep an existing `.env` when upgrading.
 
+Set `SECRET_KEY` in the ignored `.env` file to keep Flask sessions valid across restarts. Without it, each local process generates a new random key. Queue records stay in PostgreSQL.
+
 ```bash
 docker compose up -d --wait
 flask --app app db upgrade

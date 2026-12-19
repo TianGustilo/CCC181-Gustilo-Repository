@@ -14,6 +14,7 @@
 | FR-08 | Staff view waiting and called tickets for a selected service in order. | **staff**<br>**waiting tickets**<br>**called tickets**<br>**service**<br>**order** | staff → `users.role`<br>waiting tickets → rows in `tickets` where `status = 'waiting'`<br>called tickets → rows in `tickets` where `status = 'called'`<br>service → `tickets.service_id` → `services.id`<br>order → `tickets.created_at`, then `tickets.id` |
 | FR-09 | Staff add, rename, or deactivate a service without deleting its ticket history. | **staff**<br>**service**<br>**ticket history** | staff → `users.role`<br>service → name, average duration, open and active flags in `services`<br>ticket history → rows in `tickets` prevent service deletion |
 | FR-11 | My Place updates status and queue position after a staff action. | **My Place**<br>**status**<br>**queue position**<br>**staff action** | My Place → presentation only; not stored<br>status → `tickets.status`<br>queue position → computed from active `tickets`; not a column<br>staff action → updates `tickets.status` |
+| FR-12 | Staff delete a mistaken ticket after confirmation. | **ticket** | `tickets.id` identifies the row. Cancellation leaves it intact. |
 
 `queue` and `queue position` are not column names. A queue is the active ticket rows for a service; its position is calculated by counting waiting tickets ahead, ordered by `created_at` and then `id`. The ticket's `status` is its state (`waiting`, `called`, `served`, `no-show`, or `left`).
 

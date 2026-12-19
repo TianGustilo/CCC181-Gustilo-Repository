@@ -36,7 +36,7 @@
 
 ## Coverage and normalization
 
-- **COVERAGE:** FR-01 through FR-04, FR-06 through FR-09, and FR-11, the in-scope functional requirements marked as storing data, map to the tables or columns in `schema.md`. Part 9 added FR-09 service management. FR-05 remains outside scope. FR-10 (call notifications) is marked as not storing data and does not require a schema column.
+- **COVERAGE:** FR-01 through FR-04, FR-06 through FR-09, FR-11 and FR-12, the in-scope functional requirements marked as storing data, map to the tables or columns in `schema.md`. Part 9 added FR-09 service management. FR-05 remains outside scope. FR-10 (call notifications) is marked as not storing data and does not require a schema column.
 - NFR-05 (Simultaneous joins don't give same queue number, no double joining)
 is addressed by generated unique ticket IDs and the partial unique index. 
 - NFR-06 is addressed by persistent PostgreSQL storage, not by a separate column. 
