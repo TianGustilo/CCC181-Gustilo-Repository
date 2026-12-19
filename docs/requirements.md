@@ -14,18 +14,18 @@
 
 | ID | Requirement | Priority | Stores data? | Status |
 | --- | --- | --- | --- | --- |
-| FR-01 ★ | A student can join the queue for a selected registrar service by entering their name, student ID, and email. | Must | Yes | This week |
-| FR-02 | A student can view their queue position and the number being served, with the ticket number clearly distinguished from queue position. | Must | Yes | This week |
-| FR-03 | An authorized registrar staff member can call the next student and record the call time, and mark the transaction as served or no-show. | Must | Yes | This week |
-| FR-04 ★ | A student can confirm their arrival when they reach the office. | Should | Yes | This week |
-| FR-05 | An authorized registrar staff member can view basic queue and waiting-time summaries by service. | Should | Yes | This week |
-| FR-06 ★ | A student can see whether a registrar service is open and accepting queue entries before joining. | Should | Yes | This week |
-| FR-07 | A student can leave the queue before their ticket is called. | Must | Yes | This week |
-| FR-08 | A registrar staff member can view waiting and called tickets for a selected service in queue order. | Must | Yes | This week |
+| FR-01 ★ | A student can join the queue for a selected registrar service by entering their name, student ID, and email. | Must | Yes | Built (Week 6) |
+| FR-02 | A student can view their position out of all waiting tickets for a service and the number being served, with the ticket number clearly distinguished from queue position. | Must | Yes | Built (Week 6) |
+| FR-03 | An authorized registrar staff member can call the next student and record the call time, and mark the transaction as served or no-show. | Must | Yes | Built (Week 6) |
+| FR-04 ★ | A student can confirm their arrival when they reach the office. | Should | Yes | Built (Week 6) |
+| FR-05 | Registrar staff can view daily outcomes, average time to call by service and departures by Manila join date and service. | Should | Yes | Built (Week 6) |
+| FR-06 ★ | A student can see whether a registrar service is open and accepting queue entries before joining. | Should | Yes | Built (Week 6) |
+| FR-07 | A student can leave the queue before their ticket is called. | Must | Yes | Built (Week 6) |
+| FR-08 | A registrar staff member can view waiting and called tickets for a selected service in queue order. | Must | Yes | Built (Week 6) |
 | FR-09 ★ | A registrar staff member can add and rename services, edit average service minutes and availability, deactivate services and delete only services without ticket history. | Should | Yes | Built (Week 4) |
 | FR-10 | A student can receive an in-browser notification when staff call their ticket. | Could | No | Later |
-| FR-11 | A student's My Place page updates their status and queue position within 10 seconds after a staff action, without a manual page refresh. | Should | Yes | This week |
-| FR-12 | Staff can permanently delete a mistaken active ticket after confirming. Cancelling keeps the ticket. | Should | Yes | This week |
+| FR-11 | A student's My Place page updates their status and queue position within 10 seconds after a staff action, without a manual page refresh. | Should | Yes | Built (Week 6) |
+| FR-12 | Staff can permanently delete a mistaken active ticket after confirming. Cancelling keeps the ticket. | Should | Yes | Built (Week 6) |
 
 FR-12 records the ticket correction workflow introduced in Part 9c. FR-05 summarizes actual time to call. FR-02 shows live queue position without predicting wait times.
 
