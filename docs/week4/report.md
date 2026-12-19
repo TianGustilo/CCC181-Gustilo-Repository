@@ -6,7 +6,7 @@
 
 MSU-IIT University Registrar · Flask and PostgreSQL 17 in Docker
 
-[Week 4 pull request lookup](https://github.com/TianGustilo/CCC181-Gustilo-Repository/pulls?q=is%3Apr+head%3Afeature%2Fweek4-database) · [Issue #4](https://github.com/TianGustilo/CCC181-Gustilo-Repository/issues/4)
+[Pull request #6](https://github.com/TianGustilo/CCC181-Gustilo-Repository/pull/6) · [Issue #4](https://github.com/TianGustilo/CCC181-Gustilo-Repository/issues/4)
 
 ## Requirements
 
@@ -159,7 +159,7 @@ A clean volume accepted all three migrations. Seeding restored the three service
 
 The hardest part for me was implementing the new Join form, My Place, Staff Dashboard and Manage Services together. One change can affect several screens. For example, when staff deactivate a service, it should disappear from Join while existing tickets remain available to staff.
 
-The requirement I found most challenging to make testable was FR-02. “Show my place” could mean the ticket number or the number of people ahead. I can check the difference with two students waiting for the same service. When staff call the first student, the second should see “You're next!” while keeping the same ticket number.
+FR-02 was tricky to make testable across these screens. “Show my place” could mean the ticket number or the number of people ahead. I can check the difference with two students waiting for the same service. When staff call the first student, the second should see “You're next!” while keeping the same ticket number.
 
 For Week 5, Ms. Elena could compare how many students left each service by day of joining. Grouping by the Philippine date of `created_at` answers that question. Finding the exact time students left would require a separate timestamp.
 
