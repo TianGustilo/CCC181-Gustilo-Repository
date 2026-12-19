@@ -8,6 +8,7 @@
     <h1 class="h2 mb-1">Staff Dashboard</h1>
     <p class="mb-0">View and manage registrar queue entries.</p>
   </div>
+  <a class="btn btn-outline-primary ms-md-auto" href="{{ url_for('staff_reports') }}">Reports</a>
   <a class="btn btn-outline-primary" href="{{ url_for('services_list') }}">Manage services</a>
 </div>
 
@@ -86,6 +87,7 @@
             <td>
               {% if ticket.status == "waiting" %}
                 <span class="badge text-bg-warning">{{ ticket.status }}</span>
+                {% if ticket.waiting_long %}<span class="badge text-bg-danger">Waiting long</span>{% endif %}
               {% else %}
                 <span class="badge text-bg-primary">{{ ticket.status }}</span>
               {% endif %}

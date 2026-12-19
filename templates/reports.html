@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Reports · RegistrarQueue{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-2">
+  <h1 class="h2">Registrar reports</h1>
+  <a href="{{ url_for('staff_dashboard') }}">Staff dashboard</a>
+</div>
+<p>All dates use the day the student joined in Philippine time. Counts reflect current ticket status.</p>
+{% if not days %}<p class="alert alert-info">No tickets in the last seven days. New joins will appear here.</p>{% endif %}
+<div class="table-responsive">
+  <table class="table table-striped">
+    <caption class="caption-top h5">Daily activity · last seven days</caption>
+    <thead><tr><th>Day</th><th>Joined</th><th>Served</th><th>No-show</th><th>Left</th><th>Served %</th></tr></thead>
+    <tbody>{% for d in days %}
+      <tr><th scope="row">{{ d.day }}</th><td>{{ d.joined }}</td><td>{{ d.served }}</td><td>{{ d.no_show }}</td><td>{{ d.left_queue }}</td><td>{{ d.served_pct }}%</td></tr>
+    {% endfor %}</tbody>
+  </table>
+</div>
+<div class="row g-4">
+  <div class="col-lg-6 table-responsive">
+    <table class="table table-striped">
+      <caption class="caption-top h5">Today by service</caption>
+      <thead><tr><th>Service</th><th>Tickets</th><th>Mean wait to call</th></tr></thead>
+      <tbody>{% for s in services %}
+        <tr><th scope="row">{{ s.name }}</th><td>{{ s.tickets }}</td><td>{% if s.avg_wait is not none %}{{ (s.avg_wait.total_seconds() / 60)|round(1) }} min{% else %}—{% endif %}</td></tr>
+      {% endfor %}</tbody>
+    </table>
+    <p class="small">Only recorded calls count toward the mean. A dash means no calls were recorded.</p>
+  </div>
+  <div class="col-lg-6 table-responsive">
+    <table class="table table-striped">
+      <caption class="caption-top h5">Students who left by service · last seven days</caption>
+      <thead><tr><th>Join date</th><th>Service</th><th>Left</th></tr></thead>
+      <tbody>{% for row in departures %}
+        <tr><th scope="row">{{ row.day }}</th><td>{{ row.name }}</td><td>{{ row.departures }}</td></tr>
+      {% else %}<tr><td colspan="3">No departures recorded.</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

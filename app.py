@@ -193,6 +193,16 @@ def staff_dashboard():
     )
 
 
+@app.get("/staff/reports")
+def staff_reports():
+    return render_template(
+        "reports.html",
+        days=queries.report_rows(queries.DAILY_SUMMARY),
+        services=queries.report_rows(queries.SERVICES_TODAY),
+        departures=queries.report_rows(queries.DEPARTURES),
+    )
+
+
 STAFF_ACTIONS = {"call": "called", "serve": "served", "no-show": "no-show"}
 
 
