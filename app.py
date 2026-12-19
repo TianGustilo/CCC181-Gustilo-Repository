@@ -5,6 +5,7 @@ Run it with:
 then open http://127.0.0.1:5000
 """
 import os
+import re
 from datetime import timedelta, timezone
 
 from dotenv import load_dotenv
@@ -99,14 +100,16 @@ def join():
     email = form.get("email", "").strip().lower()
     student_id = form.get("student_id", "").strip()
     service_id = form.get("service_id", type=int)
-    service = db.session.get(Service, service_id) if service_id else None
+    service = None
+    if service_id is not None and 0 < service_id <= 2147483647:
+        service = db.session.get(Service, service_id)
 
     errors = {}
     if not name:
         errors["name"] = "Enter your name."
     elif len(name) > 120:
         errors["name"] = "Enter your name (up to 120 characters)."
-    if "@" not in email or len(email) > 254:
+    if len(email) > 254 or not re.fullmatch(r"[^@\s]+@[^@\s]+", email):
         errors["email"] = "Enter a valid email address."
     if not student_id:
         errors["student_id"] = "Enter your student ID."
