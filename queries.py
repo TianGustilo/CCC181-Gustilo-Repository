@@ -78,3 +78,20 @@ DEPARTURES = text("""
 
 def report_rows(statement):
     return db.session.execute(statement).mappings().all()
+
+
+def call_next(service_id):
+    """Claim one registrar ticket without blocking another counter."""
+    stmt = (
+        db.select(Ticket)
+        .filter_by(service_id=service_id, status="waiting")
+        .order_by(Ticket.created_at, Ticket.id)
+        .limit(1)
+        .with_for_update(skip_locked=True)
+    )
+    ticket = db.session.scalar(stmt)
+    if ticket is not None:
+        ticket.status = "called"
+        ticket.called_at = db.func.now()
+    db.session.commit()
+    return ticket

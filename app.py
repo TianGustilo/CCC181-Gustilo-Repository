@@ -183,7 +183,10 @@ def staff_dashboard():
         if not any(s.id == service_id for s in services):
             abort(404)
     queue = queries.waiting_list(service_id)
-    next_waiting = next((t for t in queue if t.status == "waiting"), None)
+    next_waiting = {}
+    for row in queue:
+        if row.status == "waiting":
+            next_waiting.setdefault(row.service_id, row.id)
     return render_template(
         "staff.html",
         queue=queue,
@@ -203,40 +206,33 @@ def staff_reports():
     )
 
 
-STAFF_ACTIONS = {"call": "called", "serve": "served", "no-show": "no-show"}
+@app.post("/staff/call-next")
+def call_next():
+    service_id = request.form.get("service_id", type=int)
+    selected = request.form.get("selected", type=int)
+    if service_id is None or not 0 < service_id <= 2147483647:
+        abort(400)
+    ticket = queries.call_next(service_id)
+    if ticket is None:
+        flash("No waiting ticket is available for that service.", "info")
+    else:
+        flash(f"Ticket #{ticket.id} called.", "success")
+    return redirect(url_for("staff_dashboard", service_id=selected))
 
 
 @app.post("/staff/tickets/<int:ticket_id>/<action>")
 def staff_action(ticket_id, action):
-    new_status = STAFF_ACTIONS.get(action)
-    if new_status is None:
+    status = {"serve": "served", "no-show": "no-show"}.get(action)
+    if status is None:
         abort(404)
-    service_id = request.form.get("service_id", type=int)
-    dashboard = url_for("staff_dashboard", service_id=service_id)
-    if action == "call":
-        stmt = db.select(Ticket).filter_by(status="waiting")
-        if service_id is not None:
-            stmt = stmt.filter_by(service_id=service_id)
-        t = db.session.scalar(
-            stmt.order_by(Ticket.created_at, Ticket.id).limit(1).with_for_update()
-        )
-        if t is None:
-            flash("No one is waiting.", "info")
-            return redirect(dashboard)
-        if t.id != ticket_id:
-            flash("The queue changed. Review the next ticket before calling.", "warning")
-            return redirect(dashboard)
-        t.called_at = func.now()
+    ticket = db.get_or_404(Ticket, ticket_id, with_for_update=True)
+    if ticket.status != "called":
+        flash("Only called tickets can be marked served or no-show.", "warning")
     else:
-        t = db.get_or_404(Ticket, ticket_id, with_for_update=True)
-        if t.status != "called":
-            flash("Only called tickets can be marked served or no-show.", "warning")
-            return redirect(dashboard)
-    t.status = new_status
-    db.session.commit()
-    flash(f"Ticket #{ticket_id} marked {new_status}.", "info")
-
-    return redirect(dashboard)
+        ticket.status = status
+        db.session.commit()
+        flash(f"Ticket #{ticket_id} marked {status}.", "info")
+    return redirect(url_for("staff_dashboard", service_id=request.form.get("service_id", type=int)))
 
 
 @app.post("/staff/tickets/<int:ticket_id>/delete")

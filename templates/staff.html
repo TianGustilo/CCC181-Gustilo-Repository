@@ -29,29 +29,22 @@
   </div>
 </form>
 
-<section class="card border-primary mb-4" aria-labelledby="next-ticket-heading">
-  <div class="card-body d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
-    <div>
-      <h2 id="next-ticket-heading" class="h5 mb-1">Call next in this queue</h2>
-      {% if next_waiting %}
-        <p class="mb-0">Ticket #{{ next_waiting.id }} is next for this service.</p>
-      {% else %}
-        <p class="mb-0">No waiting tickets are available for this service.</p>
-      {% endif %}
-    </div>
-    {% if next_waiting %}
-      <form class="mb-0 flex-shrink-0"
-            method="post"
-            action="{{ url_for('staff_action', ticket_id=next_waiting.id, action='call') }}">
-        {% if selected is not none %}
-          <input type="hidden" name="service_id" value="{{ selected }}">
-        {% endif %}
-        <button type="submit" class="btn btn-primary btn-lg"
-                aria-label="Call ticket {{ next_waiting.id }} next">Call Next</button>
-      </form>
-    {% else %}
-      <button type="button" class="btn btn-primary btn-lg flex-shrink-0" disabled>Call Next</button>
-    {% endif %}
+<section class="mb-4" aria-labelledby="next-ticket-heading">
+  <h2 id="next-ticket-heading" class="h5">Call next by service</h2>
+  <div class="row g-2">
+    {% for service in services if selected is none or selected == service.id %}
+      {% set next_id = next_waiting.get(service.id) %}
+      <div class="col-md-6 col-xl-4">
+        <form class="card card-body h-100" method="post" action="{{ url_for('call_next') }}">
+          <strong>{{ service.name }}</strong>
+          <span class="mb-2 text-body-secondary">{{ "Next · #" ~ next_id if next_id else "Nobody waiting" }}</span>
+          <input type="hidden" name="service_id" value="{{ service.id }}">
+          {% if selected %}<input type="hidden" name="selected" value="{{ selected }}">{% endif %}
+          <button class="btn btn-primary mt-auto" aria-label="Call next for {{ service.name }}"
+                  {% if not next_id %}disabled{% endif %}>Call Next</button>
+        </form>
+      </div>
+    {% endfor %}
   </div>
 </section>
 
