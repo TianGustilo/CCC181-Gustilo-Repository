@@ -36,7 +36,7 @@
 
 ## Coverage and normalization
 
-- **COVERAGE:** FR-01 through FR-04, FR-06 through FR-08, and FR-11, the in-scope functional requirements marked as storing data, map to the tables or columns in `schema.md`. FR-05 and FR-09 remain listed with **Won't** (this semester) priority although they would require data if built. FR-10 (call notifications) is marked as not storing data and does not require a schema column.
+- **COVERAGE:** FR-01 through FR-04, FR-06 through FR-09, and FR-11, the in-scope functional requirements marked as storing data, map to the tables or columns in `schema.md`. Part 9 added FR-09 service management. FR-05 remains outside scope. FR-10 (call notifications) is marked as not storing data and does not require a schema column.
 - NFR-05 (Simultaneous joins don't give same queue number, no double joining)
 is addressed by generated unique ticket IDs and the partial unique index. 
 - NFR-06 is addressed by persistent PostgreSQL storage, not by a separate column. 
@@ -46,7 +46,11 @@ is addressed by generated unique ticket IDs and the partial unique index.
 - **NORMALIZATION:** Person, service, and ticket facts each have one canonical table. Queue position is computed rather than stored; no waiting-time features or reports are modeled.
 - Every time value uses `timestamptz`; IDs and counts are numeric, and availability flags are boolean.
 
-## ERD review
+## Part 9 changes
+
+The updated ERD includes `services.active`, `services.avg_minutes` and `tickets.called_at`. An inactive service keeps its tickets and disappears from the join form. A closed active service remains visible. Average service duration is staff input and does not generate student wait estimates.
+
+## Original ERD review
 
 After the one-hour break, I checked the ERD against the schema and requirements. The three tables and their columns, primary and foreign keys, and relationships match 2b and 2c. The `1` ends are beside `users` and `services`; the `N` ends are beside `tickets`. The role check names the supported roles. No staff-manager relationship is shown because the schema does not record which staff member handled a ticket. I found no further changes needed.
 

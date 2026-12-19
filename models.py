@@ -11,6 +11,7 @@ from sqlalchemy import (
     false,
     func,
     text,
+    true,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -47,6 +48,12 @@ class Service(db.Model):
     is_open: Mapped[bool] = mapped_column(
         Boolean, default=False, server_default=false()
     )
+    active: Mapped[bool] = mapped_column(default=True, server_default=true())
+    avg_minutes: Mapped[int | None] = mapped_column()
+
+    __table_args__ = (
+        CheckConstraint("avg_minutes > 0", name="ck_services_avg_minutes"),
+    )
 
     tickets: Mapped[list["Ticket"]] = relationship(back_populates="service")
 
@@ -68,6 +75,8 @@ class Ticket(db.Model):
         DateTime(timezone=True), server_default=func.now()
     )
     arrived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    called_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     user: Mapped["User"] = relationship(back_populates="tickets")
     service: Mapped["Service"] = relationship(back_populates="tickets")

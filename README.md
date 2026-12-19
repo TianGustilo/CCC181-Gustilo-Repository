@@ -55,7 +55,9 @@ flask --app app run --debug
 
 Open http://127.0.0.1:5000. With `--debug`, the server reloads every time you save a file. Never use debug mode in production.
 
-The `/staff` dashboard is currently open without login; staff authentication will be added in a later week.
+The staff dashboard and service management pages are open without login in this local prototype. Week 11 will require staff authentication for all staff pages and actions.
+
+Run `flask --app app db upgrade` before using the Part 9 dashboard. Under **Manage services**, enter the average service duration in minutes when adding or editing a service. Clearing **Open** pauses joins. Clearing **Active** hides the service from the join form and preserves its ticket history.
 
 ## Requirements
 

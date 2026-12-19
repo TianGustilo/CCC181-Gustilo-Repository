@@ -3,8 +3,13 @@
 {% block title %}Staff Dashboard · RegistrarQueue{% endblock %}
 
 {% block content %}
-<h1 class="h2">Staff Dashboard</h1>
-<p>View and manage registrar queue entries.</p>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="h2 mb-1">Staff Dashboard</h1>
+    <p class="mb-0">View and manage registrar queue entries.</p>
+  </div>
+  <a class="btn btn-outline-primary" href="{{ url_for('services_list') }}">Manage services</a>
+</div>
 
 <form method="get" action="{{ url_for('staff_dashboard') }}" class="row g-2 align-items-end mb-4">
   <div class="col-12 col-sm-auto">
@@ -86,8 +91,8 @@
               {% endif %}
             </td>
             <td>
-              {% if ticket.status == "called" %}
-                <div class="d-flex flex-wrap gap-2">
+              <div class="d-flex flex-wrap gap-2 align-items-center">
+                {% if ticket.status == "called" %}
                   <form method="post"
                         action="{{ url_for('staff_action', ticket_id=ticket.id, action='serve') }}">
                     {% if selected is not none %}
@@ -104,10 +109,16 @@
                     <button type="submit" class="btn btn-sm btn-outline-danger"
                             aria-label="Mark ticket {{ ticket.id }} as no-show">No-show</button>
                   </form>
-                </div>
-              {% else %}
-                <span class="text-body-secondary">Waiting for staff to call.</span>
-              {% endif %}
+                {% else %}
+                  <span class="text-body-secondary">Waiting for staff to call.</span>
+                {% endif %}
+                <form method="post"
+                      action="{{ url_for('delete_ticket', ticket_id=ticket.id) }}"
+                      data-confirm="Delete ticket #{{ ticket.id }}? This cannot be undone.">
+                  <button type="submit" class="btn btn-sm btn-outline-danger"
+                          aria-label="Delete ticket {{ ticket.id }}">Delete</button>
+                </form>
+              </div>
             </td>
           </tr>
         {% endfor %}
