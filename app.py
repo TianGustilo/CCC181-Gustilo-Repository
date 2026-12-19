@@ -12,7 +12,7 @@ from datetime import timedelta, timezone
 from dotenv import load_dotenv
 from flask import Flask, abort, flash, redirect, render_template, request, url_for
 from flask_migrate import Migrate
-from sqlalchemy import func, tuple_
+from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 
 import queries
@@ -47,19 +47,15 @@ def active_services():
     return db.session.scalars(stmt).all()
 
 
-def people_ahead(t):
-    """Count tickets still waiting for the same service that joined before t."""
-    stmt = (
-        db.select(func.count())
-        .select_from(Ticket)
-        .where(
-            Ticket.service_id == t.service_id,
-            Ticket.status == "waiting",
-            tuple_(Ticket.created_at, Ticket.id) < tuple_(t.created_at, t.id),
-        )
+def place_details(ticket):
+    position, in_line = queries.queue_position(ticket.id)
+    called = db.session.scalar(
+        db.select(Ticket.id)
+        .filter_by(service_id=ticket.service_id, status="called")
+        .order_by(Ticket.called_at, Ticket.id)
+        .limit(1)
     )
-    return db.session.scalar(stmt) 
-
+    return {"position": position, "in_line": in_line, "now_serving": called}
 
 
 @app.route("/")
@@ -70,24 +66,13 @@ def index():
 @app.get("/queue/<int:ticket_id>")
 def ticket(ticket_id):
     t = db.get_or_404(Ticket, ticket_id)
-    now_serving = db.session.scalar(
-        db.select(Ticket)
-        .where(Ticket.service_id == t.service_id, Ticket.status == "called")
-        .order_by(Ticket.created_at, Ticket.id)
-    )
-    return render_template(
-        "ticket.html",
-        ticket=t,
-        service=t.service,
-        ahead=people_ahead(t),
-        now_serving=now_serving,
-    )
+    return render_template("ticket.html", ticket=t, service=t.service, **place_details(t))
 
 
 @app.get("/queue/<int:ticket_id>/status.json")
 def ticket_status(ticket_id):
     t = db.get_or_404(Ticket, ticket_id)
-    return {"status": t.status, "ahead": people_ahead(t)}
+    return {"status": t.status, **place_details(t)}
 
 
 @app.get("/join")

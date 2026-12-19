@@ -35,21 +35,16 @@
           >{{ ticket.status }}</span>
           <div id="waiting-details"{% if ticket.status != "waiting" %} hidden{% endif %}>
             <p class="text-body-secondary mb-1 mt-3">Now serving</p>
-            <p class="fs-4">
+            <p id="now-serving" class="fs-4">
               {% if now_serving %}
-                #{{ now_serving.id }}
+                #{{ now_serving }}
               {% else %}
                 No one is being served right now.
               {% endif %}
             </p>
             <p id="queue-position" class="fs-5 mt-3">
-              {% if ahead == 0 %}
-                You're next!
-              {% elif ahead == 1 %}
-                1 person ahead of you.
-              {% else %}
-                {{ ahead }} people ahead of you.
-              {% endif %}
+              {% if position %}You are number {{ position }} of {{ in_line }} in line.{% endif %}
+              {% if position == 1 %} You're next!{% endif %}
             </p>
             <div class="alert alert-info text-start mt-3">
               <h2 class="h6">What to do next</h2>
@@ -119,11 +114,12 @@
         leaveQueueForm.hidden = !isWaiting;
       }
       if (isWaiting) {
-        queuePosition.textContent = data.ahead === 0
-          ? "You're next!"
-          : `${data.ahead} ${data.ahead === 1 ? "person" : "people"} ahead of you.`;
-      } else {
-        ticketMessage.textContent = statusMessages[data.status] || "This ticket is no longer in the queue.";
+        queuePosition.textContent = data.position
+          ? "You are number " + data.position + " of " + data.in_line + " in line." +
+            (data.position === 1 ? " You're next!" : "")
+          : "";
+        document.getElementById("now-serving").textContent = data.now_serving
+          ? "#" + data.now_serving : "No one is being served right now.";
       }
     } catch (error) {
       console.warn("Could not refresh status", error);
