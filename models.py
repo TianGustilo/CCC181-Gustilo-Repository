@@ -82,6 +82,12 @@ class Ticket(db.Model):
     service: Mapped["Service"] = relationship(back_populates="tickets")
 
     __table_args__ = (
+        Index("ix_tickets_user_id", "user_id"),
+        Index("ix_tickets_created_at", "created_at"),
+        Index(
+            "ix_tickets_waiting", "service_id", "created_at", "id",
+            postgresql_where=text("status = 'waiting'"),
+        ),
         CheckConstraint(
             "status IN ('waiting', 'called', 'served', 'no-show', 'left')",
             name="ck_tickets_status",
