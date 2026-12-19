@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Services · RegistrarQueue{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="h2 mb-1">Manage Services</h1>
+    <p class="text-body-secondary mb-0">Add, update, switch off, or remove registrar services.</p>
+  </div>
+  <a class="btn btn-outline-secondary" href="{{ url_for('staff_dashboard') }}">&larr; Staff Dashboard</a>
+</div>
+
+<section class="card mb-4" aria-labelledby="add-service-heading">
+  <div class="card-body">
+    <h2 id="add-service-heading" class="h5 mb-3">Add a service</h2>
+    <form method="post" action="{{ url_for('service_create') }}" class="row g-2 align-items-end">
+      <div class="col-12 col-md-4">
+        <label for="new-service-name" class="form-label">Service name</label>
+        <input id="new-service-name" name="name" type="text" maxlength="100" required class="form-control"
+               placeholder="e.g. Transcript Pickup">
+      </div>
+      <div class="col-12 col-md-3">
+        <label for="new-minutes" class="form-label">Average minutes</label>
+        <input id="new-minutes" name="avg_minutes" type="number" min="1" max="2147483647" required class="form-control">
+      </div>
+      <div class="col-auto">
+        <div class="form-check mb-2">
+          <input id="new-service-open" name="is_open" type="checkbox" class="form-check-input" checked>
+          <label for="new-service-open" class="form-check-label">Open for joining</label>
+        </div>
+      </div>
+      <div class="col-auto">
+        <button type="submit" class="btn btn-primary">Add service</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+{% if services %}
+  <div class="table-responsive">
+    <table class="table table-striped align-middle">
+      <caption class="caption-top">All registrar services.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Name</th>
+          <th scope="col">Average minutes</th>
+          <th scope="col">Open</th>
+          <th scope="col">Active</th>
+          <th scope="col">Tickets</th>
+          <th scope="col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in services %}
+          <tr>
+            <td>
+              <form id="edit-service-{{ s.id }}" method="post" action="{{ url_for('service_edit', service_id=s.id) }}">
+                <input name="name" type="text" maxlength="100" required
+                       class="form-control form-control-sm" value="{{ s.name }}"
+                       aria-label="Service name for {{ s.name }}">
+              </form>
+            </td>
+            <td>
+              <input form="edit-service-{{ s.id }}" name="avg_minutes" type="number"
+                     min="1" max="2147483647" required value="{{ s.avg_minutes or '' }}"
+                     class="form-control form-control-sm" aria-label="Average minutes for {{ s.name }}">
+            </td>
+            <td>
+              <div class="form-check">
+                <input form="edit-service-{{ s.id }}" name="is_open" type="checkbox"
+                       class="form-check-input" {% if s.is_open %}checked{% endif %}
+                       aria-label="Open for {{ s.name }}">
+              </div>
+            </td>
+            <td>
+              <div class="form-check">
+                <input form="edit-service-{{ s.id }}" name="active" type="checkbox"
+                       class="form-check-input" {% if s.active %}checked{% endif %}
+                       aria-label="Active for {{ s.name }}">
+              </div>
+            </td>
+            <td>{{ s.tickets|length }}</td>
+            <td>
+              <div class="d-flex flex-wrap gap-2">
+                <button form="edit-service-{{ s.id }}" type="submit" class="btn btn-sm btn-outline-primary">Save</button>
+                <form method="post" action="{{ url_for('service_delete', service_id=s.id) }}"
+                      data-confirm="Delete service {{ s.name }}? This cannot be undone.">
+                  <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <p class="alert alert-info">No services found.</p>
+{% endif %}
+{% endblock %}

@@ -2,13 +2,16 @@
 
 The Virtual Registrar Queue System is a proposed web application for the MSU-IIT University Registrar that allows students to join a walk-in queue remotely and monitor their queue progress while authorized staff manage the queue. 
 
-To run the application locally, activate the Python virtual environment, install the dependencies using pip install -r requirements.txt, and execute flask --app app run --debug. Then open http://127.0.0.1:5000 in your browser.
+Local development uses Flask and PostgreSQL 17. Start Docker before setting up the database.
 
 ## Project structure
 
 ```
 my-app/
 ├── app.py              # creates the app and defines routes
+├── models.py           # users, services and tickets
+├── compose.yaml        # local PostgreSQL service
+├── migrations/         # database schema revisions
 ├── requirements.txt    # packages to rebuild the environment
 ├── .gitignore          # keeps .venv, caches and secrets out of Git
 ├── .venv/              # your virtual environment (not committed)
@@ -17,6 +20,7 @@ my-app/
 │   ├── index.html      # home page
 │   ├── join.html       # join the queue
 │   ├── staff.html      # staff dashboard
+│   ├── services.html   # manage registrar services
 │   └── ticket.html     # page for /queue/<ticket_id>
 └── static/             # served at /static/...
     ├── css/style.css
@@ -47,7 +51,20 @@ If you add more packages later, record them with:
 pip freeze > requirements.txt
 ```
 
-## 2. Run the app
+## 2. Prepare the database
+
+For a new setup, copy `.env.example` to `.env`. Set `POSTGRES_PASSWORD` and use the same password in `DATABASE_URL`. Keep an existing `.env` when upgrading.
+
+Set `SECRET_KEY` in the ignored `.env` file to keep Flask sessions valid across restarts. Without it, each local process generates a new random key. Queue records stay in PostgreSQL.
+
+```bash
+docker compose up -d --wait
+flask --app app db upgrade
+```
+
+For a new database, run `flask --app app seed` once to add the starting services.
+
+## 3. Run the app
 
 ```bash
 flask --app app run --debug
@@ -55,7 +72,13 @@ flask --app app run --debug
 
 Open http://127.0.0.1:5000. With `--debug`, the server reloads every time you save a file. Never use debug mode in production.
 
-The `/staff` dashboard is currently open without login; staff authentication will be added in a later week.
+The staff dashboard and service management pages are open without login in this local prototype. [Protect staff routes (Week 11) #5](https://github.com/TianGustilo/CCC181-Gustilo-Repository/issues/5) tracks authentication and staff access checks for these pages and their actions.
+
+Under [Manage services](http://127.0.0.1:5000/staff/services), enter the average service duration in minutes when adding or editing a service. Clearing **Open** pauses joins. Clearing **Active** hides the service from the join form and preserves its ticket history. Only services without tickets can be deleted.
+
+## Requirements
+
+See [docs/requirements.md](docs/requirements.md) for the system's functional and non-functional requirements.
 
 
 ### Everyday loop

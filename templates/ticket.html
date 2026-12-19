@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}My Place · Ticket #{{ ticket.number }} · RegistrarQueue{% endblock %}
+{% block title %}My Place · Ticket #{{ ticket.id }} · RegistrarQueue{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
@@ -10,17 +10,18 @@
     <div class="card">
       <div class="card-body text-center">
         <p class="text-body-secondary mb-1">Your queue number</p>
-        <p class="display-1 fw-bold mb-2">#{{ ticket.number }}</p>
-        <p class="fs-5">{{ service.name }}</p>
+        <p class="display-1 fw-bold mb-2">#{{ ticket.id }}</p>
+        <p class="fs-5 mb-1">{{ service.name }}</p>
+        <p class="text-body-secondary small mb-3">Joined {{ ticket.created_at|local }}</p>
 
         <div class="mb-3">
           <p class="text-body-secondary mb-1">Arrival</p>
-          {% if ticket.get('arrived', false) %}
-            <span class="badge text-bg-success">Arrived</span>
+          {% if ticket.arrived_at %}
+            <span class="badge text-bg-success">Arrived ({{ ticket.arrived_at|local }})</span>
           {% else %}
             <span class="badge text-bg-secondary">Not arrived</span>
             {% if ticket.status in ("waiting", "called") %}
-              <form method="post" action="{{ url_for('confirm_arrival', ticket_id=ticket.number) }}">
+              <form method="post" action="{{ url_for('confirm_arrival', ticket_id=ticket.id) }}">
                 <button type="submit" class="btn btn-outline-primary btn-sm mt-2">Confirm arrival</button>
               </form>
             {% endif %}
@@ -36,7 +37,7 @@
             <p class="text-body-secondary mb-1 mt-3">Now serving</p>
             <p class="fs-4">
               {% if now_serving %}
-                #{{ now_serving.number }}
+                #{{ now_serving.id }}
               {% else %}
                 No one is being served right now.
               {% endif %}
@@ -67,7 +68,7 @@
         </div>
 
         {% if ticket.status == "waiting" %}
-          <form id="leave-queue-form" method="post" action="{{ url_for('leave_queue', ticket_id=ticket.number) }}">
+          <form id="leave-queue-form" method="post" action="{{ url_for('leave_queue', ticket_id=ticket.id) }}">
             <button type="submit" class="btn btn-outline-danger btn-sm">Leave the queue</button>
           </form>
         {% endif %}
@@ -81,7 +82,7 @@
 
 {% block scripts %}
 <script>
-  const statusUrl = {{ url_for('ticket_status', ticket_id=ticket.number)|tojson }};
+  const statusUrl = {{ url_for('ticket_status', ticket_id=ticket.id)|tojson }};
   const statusBadge = document.getElementById("ticket-status");
   const waitingDetails = document.getElementById("waiting-details");
   const queuePosition = document.getElementById("queue-position");
