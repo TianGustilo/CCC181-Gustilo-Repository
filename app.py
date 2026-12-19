@@ -15,6 +15,7 @@ from flask_migrate import Migrate
 from sqlalchemy import func, tuple_
 from sqlalchemy.exc import IntegrityError
 
+import queries
 from models import Service, Ticket, User, db
 
 load_dotenv()
@@ -189,30 +190,19 @@ def confirm_arrival(ticket_id):
 
 @app.get("/staff")
 def staff_dashboard():
-    service_param = request.args.get("service_id")
-    service_id = None
-    if service_param:
-        try:
-            service_id = int(service_param)
-        except ValueError:
+    service_id = request.args.get("service_id", type=int)
+    services = all_services()
+    if request.args.get("service_id"):
+        if service_id is None:
             abort(400)
-        if db.session.get(Service, service_id) is None:
+        if not any(s.id == service_id for s in services):
             abort(404)
-
-    stmt = (
-        db.select(Ticket)
-        .where(Ticket.status.in_(["waiting", "called"]))
-        .order_by(Ticket.created_at, Ticket.id)
-    )
-    if service_id is not None:
-        stmt = stmt.where(Ticket.service_id == service_id)
-
-    queue = db.session.scalars(stmt).all()
+    queue = queries.waiting_list(service_id)
     next_waiting = next((t for t in queue if t.status == "waiting"), None)
     return render_template(
         "staff.html",
         queue=queue,
-        services=all_services(),
+        services=services,
         selected=service_id,
         next_waiting=next_waiting,
     )

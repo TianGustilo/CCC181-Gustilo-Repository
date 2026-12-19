@@ -73,8 +73,8 @@
         {% for ticket in queue %}
           <tr>
             <th scope="row">#{{ ticket.id }}</th>
-            <td>{{ ticket.user.name }}</td>
-            <td>{{ ticket.service.name }}</td>
+            <td>{{ ticket.person }}</td>
+            <td>{{ ticket.service }}</td>
             <td>{{ ticket.created_at|local }}</td>
             <td>
               {% if ticket.arrived_at %}
