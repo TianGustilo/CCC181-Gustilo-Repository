@@ -8,26 +8,26 @@
 
 **Problem statement:** A student seeking an in-person registrar service needs to join and monitor the queue remotely so they can plan around classes, because they need to know their place and whether staff have called before returning to the counter.
 
-**ID continuity:** FR-01–FR-05 and NFR-01–NFR-05 retain the meanings of the requirements already used from the Week 0 proposal. FR-05 remains **Won't (this semester)**. Part 9 brings FR-09 into scope; both IDs are retained. Other Week 4 and interview-driven requirements keep their assigned IDs.
+**ID continuity:** FR-01–FR-05 and NFR-01–NFR-05 retain the meanings of the requirements already used from the Week 0 proposal. Week 6 reopens FR-05 for registrar reports. Week 4 added service management under FR-09. Other Week 4 and interview-driven requirements keep their assigned IDs.
 
 ## Functional requirements
 
 | ID | Requirement | Priority | Stores data? | Status |
 | --- | --- | --- | --- | --- |
-| FR-01 ★ | A student can join the queue for a selected registrar service by entering their name, student ID, and email. | Must | Yes | Built (Week 4) |
-| FR-02 | A student can view their queue position and the number being served, with the ticket number clearly distinguished from queue position. | Must | Yes | Built (Week 4) |
-| FR-03 | An authorized registrar staff member can call the next student and record the call time, and mark the transaction as served or no-show. | Must | Yes | Built (Week 4) |
-| FR-04 ★ | A student can confirm their arrival when they reach the office. | Should | Yes | Built (Week 4) |
-| FR-05 | An authorized registrar staff member can view basic queue and waiting-time summaries by service. | Won't  | Yes | Dropped |
-| FR-06 ★ | A student can see whether a registrar service is open and accepting queue entries before joining. | Should | Yes | Built (Week 4) |
-| FR-07 | A student can leave the queue before their ticket is called. | Must | Yes | Built (Week 4) |
-| FR-08 | A registrar staff member can view waiting and called tickets for a selected service in queue order. | Must | Yes | Built (Week 4) |
+| FR-01 ★ | A student can join the queue for a selected registrar service by entering their name, student ID, and email. | Must | Yes | This week |
+| FR-02 | A student can view their queue position and the number being served, with the ticket number clearly distinguished from queue position. | Must | Yes | This week |
+| FR-03 | An authorized registrar staff member can call the next student and record the call time, and mark the transaction as served or no-show. | Must | Yes | This week |
+| FR-04 ★ | A student can confirm their arrival when they reach the office. | Should | Yes | This week |
+| FR-05 | An authorized registrar staff member can view basic queue and waiting-time summaries by service. | Should | Yes | This week |
+| FR-06 ★ | A student can see whether a registrar service is open and accepting queue entries before joining. | Should | Yes | This week |
+| FR-07 | A student can leave the queue before their ticket is called. | Must | Yes | This week |
+| FR-08 | A registrar staff member can view waiting and called tickets for a selected service in queue order. | Must | Yes | This week |
 | FR-09 ★ | A registrar staff member can add and rename services, edit average service minutes and availability, deactivate services and delete only services without ticket history. | Should | Yes | Built (Week 4) |
 | FR-10 | A student can receive an in-browser notification when staff call their ticket. | Could | No | Later |
-| FR-11 | A student's My Place page updates their status and queue position within 10 seconds after a staff action, without a manual page refresh. | Should | Yes | Built (Week 4) |
-| FR-12 | Staff can permanently delete a mistaken active ticket after confirming. Cancelling keeps the ticket. | Should | Yes | Built (Week 4) |
+| FR-11 | A student's My Place page updates their status and queue position within 10 seconds after a staff action, without a manual page refresh. | Should | Yes | This week |
+| FR-12 | Staff can permanently delete a mistaken active ticket after confirming. Cancelling keeps the ticket. | Should | Yes | This week |
 
-FR-12 records the ticket correction workflow introduced in Part 9c. FR-02 covers queue position and the number being served. This version has no waiting-time estimates, predictions, or waiting-time summaries.
+FR-12 records the ticket correction workflow introduced in Part 9c. FR-05 summarizes actual time to call. FR-02 shows live queue position without predicting wait times.
 
 ## Non-functional requirements
 
@@ -55,7 +55,7 @@ The interviewee's top three are FR-02 (clear queue position), NFR-06 (persistent
 - Integration with the official Student Information System, because it requires institutional authorization and is not needed to demonstrate queue management.
 - Online submission or processing of registrar documents, because this app manages the walk-in queue rather than the registrar's full transaction workflow.
 - Paid SMS notifications, because students can check the app while they wait and in-browser queue status is sufficient for the prototype.
-- Waiting-time estimates, predictions, and staff queue or waiting-time reports. The app shows ticket status and queue position instead.
+- Predictions of future waiting time. Historical reports are included in Week 6.
 
 ## Evidence from Week 3
 
