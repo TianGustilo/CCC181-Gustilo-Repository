@@ -5,7 +5,6 @@ Run it with:
 then open http://127.0.0.1:5000
 """
 import os
-import re
 import secrets
 from datetime import timedelta, timezone
 
@@ -17,7 +16,8 @@ from sqlalchemy.exc import IntegrityError
 
 import queries
 from api import api
-from models import Service, Ticket, User, db
+from models import Service, Ticket, db
+from queue_actions import JoinConflict, join_queue, record_arrival
 
 load_dotenv()
 
@@ -84,65 +84,20 @@ def join_form():
 
 @app.post("/join")
 def join():
-    form = request.form
-    name = form.get("name", "").strip()
-    email = form.get("email", "").strip().lower()
-    student_id = form.get("student_id", "").strip()
-    service_id = form.get("service_id", type=int)
-    service = None
-    if service_id is not None and 0 < service_id <= 2147483647:
-        service = db.session.get(Service, service_id)
-
-    errors = {}
-    if not name:
-        errors["name"] = "Enter your name."
-    elif len(name) > 120:
-        errors["name"] = "Enter your name (up to 120 characters)."
-    if len(email) > 254 or not re.fullmatch(r"[^@\s]+@[^@\s]+", email):
-        errors["email"] = "Enter a valid email address."
-    if not student_id:
-        errors["student_id"] = "Enter your student ID."
-    elif len(student_id) > 24:
-        errors["student_id"] = "Enter your student ID (up to 24 characters)."
-    if service is None or not service.active:
-        errors["service_id"] = "Choose a service."
-    elif not service.is_open:
-        errors["service_id"] = "That service is currently closed."
-
+    data = request.form.to_dict()
+    data["service_id"] = request.form.get("service_id", type=int)
+    try:
+        ticket, errors = join_queue(data)
+    except JoinConflict as error:
+        flash(str(error), "danger")
+        return render_template(
+            "join.html", services=active_services(), form=request.form, errors={}
+        ), 409
     if errors:
         flash("Please fix the highlighted fields.", "danger")
         return render_template(
-            "join.html",
-            services=active_services(),
-            form=form,
-            errors=errors,
+            "join.html", services=active_services(), form=request.form, errors=errors
         ), 400
-
-    user = db.session.scalar(db.select(User).filter_by(email=email))
-    if user is None:
-        user = User(name=name, email=email, student_id=student_id, role="student")
-    elif user.role != "student":
-        flash("Only student accounts can join the queue.", "danger")
-        return render_template(
-            "join.html",
-            services=active_services(),
-            form=form,
-            errors={},
-        ), 400
-
-    ticket = Ticket(user=user, service=service)
-    db.session.add(ticket)
-    try:
-        db.session.commit()
-    except IntegrityError:
-        db.session.rollback()
-        flash("Something went wrong saving your ticket. Please try again.", "danger")
-        return render_template(
-            "join.html",
-            services=active_services(),
-            form=form,
-            errors={},
-        ), 409
 
     flash(f"You joined the queue. Your ticket is #{ticket.id}.", "success")
     return redirect(url_for("ticket", ticket_id=ticket.id))
@@ -163,15 +118,9 @@ def leave_queue(ticket_id):
 
 @app.post("/queue/<int:ticket_id>/arrive")
 def confirm_arrival(ticket_id):
-    t = db.get_or_404(Ticket, ticket_id)
-    if t.status not in ("waiting", "called"):
-        flash("Arrival can only be confirmed for an active ticket.", "warning")
-    elif t.arrived_at is not None:
-        flash("Arrival has already been confirmed.", "info")
-    else:
-        t.arrived_at = func.now()
-        db.session.commit()
-        flash(f"Arrival confirmed for ticket #{ticket_id}.", "success")
+    ticket = db.get_or_404(Ticket, ticket_id, with_for_update=True)
+    error = record_arrival(ticket)
+    flash(error or f"Arrival confirmed for ticket #{ticket_id}.", "warning" if error else "success")
     return redirect(url_for("ticket", ticket_id=ticket_id))
 
 
