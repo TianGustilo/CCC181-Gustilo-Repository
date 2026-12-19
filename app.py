@@ -1,4 +1,4 @@
-"""CCC181 Week 2: a "Hello, Flask" starter app.
+"""RegistrarQueue web application and versioned API.
 
 Run it with:
     flask --app app run --debug
@@ -11,7 +11,6 @@ from datetime import timedelta, timezone
 from dotenv import load_dotenv
 from flask import Flask, abort, flash, redirect, render_template, request, url_for
 from flask_migrate import Migrate
-from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 
 import queries

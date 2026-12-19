@@ -76,6 +76,10 @@ The staff dashboard and service management pages are open without login in this 
 
 Under [Manage services](http://127.0.0.1:5000/staff/services), enter the average service duration in minutes when adding or editing a service. Clearing **Open** pauses joins. Clearing **Active** hides the service from the join form and preserves its ticket history. Only services without tickets can be deleted.
 
+## Week 6
+
+Run `flask --app app db upgrade` to install the ticket indexes. Open [Reports](http://127.0.0.1:5000/staff/reports) for registrar activity by Manila join date, recorded waits to call and departures. See the [API reference](docs/api.md) for the nine endpoints and [Postman collection](docs/week6/RegistrarQueue.postman_collection.json). Run the collection on an empty, seeded test database. The service, ticket and arrival endpoints are open in this prototype.
+
 ## Requirements
 
 See [docs/requirements.md](docs/requirements.md) for the system's functional and non-functional requirements.

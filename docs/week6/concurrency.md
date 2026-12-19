@@ -11,7 +11,7 @@ BEGIN;
 SELECT id FROM tickets WHERE service_id = 1 AND status = 'waiting' ORDER BY created_at, id LIMIT 1 FOR UPDATE;
 A returned 3
 B before A committed (pg_stat_activity)
- wait_event_type |  wait_event   
+ wait_event_type |  wait_event
 -----------------+---------------
  Lock            | transactionid
 (1 row)
@@ -24,7 +24,7 @@ BEGIN;
 SELECT id FROM tickets WHERE service_id = 1 AND status = 'waiting' ORDER BY created_at, id LIMIT 1 FOR UPDATE SKIP LOCKED;
 A returned 3
 B before A committed (pg_stat_activity)
- wait_event_type | wait_event 
+ wait_event_type | wait_event
 -----------------+------------
  Client          | ClientRead
 (1 row)
